@@ -1094,6 +1094,43 @@ Examples:
 
 Experiment with these and leave feedback!
 
+#### Account serial number (`sn`) override
+
+Streaming URIs are built with the music account's serial number (`sn`), which is
+normally scraped from each player's `http://{player}:1400/status/accounts` endpoint.
+On modern Sonos firmware that endpoint returns an empty `<ZPSupportInfo/>`, so the
+serial comes back empty. Queued songs self-heal (the player resolves the account
+anyway), but **station / radio** searches fail with an HTTP 500 on `Play`
+(`No such service x-sonosapi-radio:...&sn=`) because radio URIs require a valid `sn`.
+
+If you hit this, set the serial explicitly in `settings.json`, keyed by service
+(`apple`, `spotify`, `deezer`, `elite`):
+
+```json
+{
+  "accounts": {
+    "apple": "5"
+  }
+}
+```
+
+You can also pass an object to override the account id (`<UN>`) as well as the serial:
+
+```json
+{
+  "accounts": {
+    "apple": { "sn": "5", "id": "12345678" }
+  }
+}
+```
+
+The override is only applied when nothing was found from `/status/accounts`, so it's
+safe to leave configured.
+
+**How to discover your serial:** run the server with `NODE_LOG_LEVEL=trace`, play any
+Apple Music song (e.g. `/Kitchen/musicsearch/apple/song/dark+necessities`), and look at
+the resolved track URI in the trace output — the `sn=N` value is your account serial.
+
 Webhook
 -------
 
