@@ -1091,6 +1091,26 @@ Examples:
 /Kitchen/musicsearch/library/load  (Loads or reloads the music library from Sonos)
 ```
 
+#### songstation (fork addition)
+
+Like `musicsearch/<service>/song`, but when the matched song ends **naturally** it
+continues with that song's **artist radio station**, so the room keeps playing
+instead of going silent. Apple Music only; the artist station is built from the
+matched song's own `artistId` (no separate artist search). It is best-effort (a
+failed station start never affects the song play) and is suppressed if playback is
+changed during the song or the song is stopped deliberately (only a natural end
+triggers it). The wait for the song to end is bounded so no listener leaks.
+
+```
+/RoomName/songstation/{service}/{search term}
+
+/Kitchen/songstation/apple/dark+necessities
+/Bedroom/songstation/apple/so+what+miles+davis
+```
+
+This is a local fork addition (see the homelab `add-song-artist-station-followon`
+change); it leaves the plain `musicsearch` contract unchanged.
+
 
 Experiment with these and leave feedback!
 
