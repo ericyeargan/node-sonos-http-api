@@ -1111,6 +1111,28 @@ triggers it). The wait for the song to end is bounded so no listener leaks.
 This is a local fork addition (see the homelab `add-song-artist-station-followon`
 change); it leaves the plain `musicsearch` contract unchanged.
 
+#### artisttopsongs (fork addition)
+
+Play an **artist's own top songs**, then continue with that artist's **radio
+station** when the queue ends **naturally**. Unlike `musicsearch/<service>/station`
+(which renders an artist as radio whose first track may not even be by them), this
+resolves the artist to a single Apple Music identity (`entity=musicArtist`), queues
+up to **10** of the artist's own tracks via an iTunes lookup by `artistId` — so
+every track is genuinely theirs and the first track is guaranteed to be the artist
+— then follows on with the artist station so the room keeps playing. Apple Music
+only (other services fall back to the artist station). Best-effort and suppressed
+on interruption / deliberate stop, exactly like `songstation`; the wait is bounded.
+
+```
+/RoomName/artisttopsongs/{service}/{search term}
+
+/Kitchen/artisttopsongs/apple/taylor+swift
+/Bedroom/artisttopsongs/apple/miles+davis
+```
+
+This is a local fork addition (see the homelab `add-artist-catalog-playback`
+change); it leaves the plain `musicsearch` contract unchanged.
+
 
 Experiment with these and leave feedback!
 
