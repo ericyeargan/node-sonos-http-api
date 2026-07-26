@@ -1133,6 +1133,39 @@ on interruption / deliberate stop, exactly like `songstation`; the wait is bound
 This is a local fork addition (see the homelab `add-artist-catalog-playback`
 change); it leaves the plain `musicsearch` contract unchanged.
 
+#### `noExplicit` — explicit-content exclusion (fork addition)
+
+`musicsearch`, `artisttopsongs`, and `songstation` accept an optional
+`?noExplicit=1` **query parameter** (Apple Music only). When present, the request
+is filtered to non-explicit content:
+
+- **song** — tracks Apple marks `trackExplicitness === 'explicit'` are dropped
+  (`cleaned` / `notExplicit` pass); the artist-station follow-on is suppressed.
+- **artist** (`artisttopsongs`) — the artist's own tracks are filtered the same
+  way; the follow-on **and** the thin-catalog station fallback are suppressed.
+- **album** — the search widens beyond the single top match and the first edition
+  whose `collectionExplicitness !== 'explicit'` is chosen.
+
+When nothing non-explicit survives filtering (all matches explicit, or no clean
+album edition), the endpoint rejects with the **distinct** error string
+**`No non-explicit match was found`** — deliberately separate from the generic
+`No matches were found`, so a client can tell "everything matched was explicit"
+apart from "nothing matched at all". This string is a **wire contract** the
+homelab home-agent adapter matches on; do not change it without updating that
+consumer. `genre` / `station` selectors are **not** filterable here (they resolve
+to opaque radio streams) and are declined upstream by the home-agent, which never
+issues those calls under exclusion.
+
+With the parameter absent, behavior is byte-for-byte unchanged.
+
+```
+/Kitchen/musicsearch/apple/song/dark+necessities?noExplicit=1
+/Bedroom/artisttopsongs/apple/taylor+swift?noExplicit=1
+```
+
+This is a local fork addition (see the homelab `add-explicit-content-exclusion`
+change); it leaves the plain (flag-off) `musicsearch` contract unchanged.
+
 
 Experiment with these and leave feedback!
 

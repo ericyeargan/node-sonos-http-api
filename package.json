@@ -4,7 +4,8 @@
   "description": "A simple node app for controlling a Sonos system with basic HTTP requests",
   "scripts": {
     "start": "node server.js",
-    "lint": "eslint lib"
+    "lint": "eslint lib",
+    "test": "node --test test/"
   },
   "author": "Jimmy Shimizu <jimmy@shimizu.se>",
   "repository": {
